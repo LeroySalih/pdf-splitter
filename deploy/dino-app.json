@@ -1,0 +1,28 @@
+{
+  "name": "pdf-splitter",
+  "repo": "LeroySalih/pdf-splitter",
+  "description": "PDF Splitter (pdf-splitter.mr-salih.org): live, follows prod. Pull, build, check, back to the previous image on failure.",
+  "approvers": ["LeroySalih"],
+  "prod": {
+    "server": "dino",
+    "dir": "/opt/pdf-splitter",
+    "command": "bash scripts/deploy.sh",
+    "timeoutMinutes": 15,
+    "hostname": "pdf-splitter.mr-salih.org",
+    "service": "http://pdf-splitter:8000",
+    "env": { "PORT": "127.0.0.1:8087" },
+    "secrets": ["PDF_SPLITTER_PIN"],
+    "withoutSecrets": {}
+  },
+  "preview": {
+    "server": "coding",
+    "dir": "/srv/preview/pdf-splitter",
+    "command": "bash scripts/preview.sh",
+    "timeoutMinutes": 10,
+    "hostname": "pdf-splitter-preview.mr-salih.org",
+    "service": "http://pdf-splitter-preview:8000",
+    "env": { "SCRATCH_SIZE": "1g" },
+    "secrets": ["PDF_SPLITTER_PIN"],
+    "withoutSecrets": { "PDF_SPLITTER_PIN": "preview" }
+  }
+}

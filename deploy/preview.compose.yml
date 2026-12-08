@@ -1,0 +1,11 @@
+# The preview copy on the coding server (pdf-splitter-preview.mr-salih.org), laid over
+# ../docker-compose.yml by scripts/preview.sh. It shows the newest pushed claude/* branch.
+# Its own project, container name and image tag, and no host port: coding's Cloudflare tunnel
+# reaches pdf-splitter-preview:8000 on the dino-app network. Settings (the pin) come from the
+# preview folder's own .env. Nothing is kept: uploads live in the container's RAM scratch space.
+name: pdf-splitter-preview
+services:
+  pdf-splitter:
+    image: pdf-splitter:preview
+    container_name: pdf-splitter-preview
+    ports: !reset []

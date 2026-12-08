@@ -1,6 +1,10 @@
 services:
   pdf-splitter:
     build: .
+    # Named, so a deploy can keep the running version (pdf-splitter:previous) to roll back to.
+    # The preview and the release test use their own tags (deploy/preview.compose.yml,
+    # scripts/release-test/compose.yml).
+    image: pdf-splitter:latest
     restart: unless-stopped
     networks:
       - dino-app
