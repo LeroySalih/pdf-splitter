@@ -85,3 +85,10 @@ def test_trim_first_and_last():
         assert [len(p.pages) for p in pdfs] == [7, 7, 2]  # pages 3-9, 13-19, 23-24
         assert [float(p.pages[0].mediabox.width) for p in pdfs] == [302, 312, 322]
         assert "pages_03-09" in names[0] and "pages_23-24" in names[2]
+
+
+def test_page_footer():
+    with TestClient(m.app) as c:
+        r = c.get("/")
+        assert r.status_code == 200
+        assert "<footer>" in r.text and "deleted 15 minutes after upload" in r.text
