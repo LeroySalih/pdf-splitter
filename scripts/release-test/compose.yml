@@ -1,0 +1,12 @@
+# The release test's own stack (scripts/release-test.sh), laid over ../../docker-compose.yml:
+# own project, container name, image tag and a port on 127.0.0.1 only, so it can run beside
+# anything else.
+name: pdf-splitter-release-test
+services:
+  pdf-splitter:
+    image: pdf-splitter:release-test
+    container_name: pdf-splitter-release-test
+    environment:
+      PDF_SPLITTER_PIN: release-test
+    ports: !override
+      - "127.0.0.1:${RELEASE_TEST_PORT:-18087}:8000"
