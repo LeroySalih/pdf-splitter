@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Deploy the latest code on the live server (dino.ksa, folder on the prod branch). Run by the
-# dashboard agent (app pdf-splitter) after a Release has moved prod:
-#   1. git pull (fast-forward only)
+# Deploy the latest code on the live server (dino.ksa, folder following main). Run by the
+# dashboard agent (app pdf-splitter) once Leroy has approved the deploy on the dashboard:
+#   1. git pull (fast-forward only), on the branch the dashboard deploys (DEPLOY_BRANCH, main; the
+#      folder switches to it first if it is still on the old prod branch)
 #   2. rebuild and restart the container, then wait until it answers; if it doesn't, go back to
 #      the previous image and still exit non-zero, so the dashboard reports the deploy as failed
 #   3. remove dangling images (never volumes; pdf-splitter keeps no data anyway)
@@ -20,6 +21,7 @@ main() {
 
   step "Pulling the latest code"
   before="$(git rev-parse --short HEAD)"
+  follow_branch "${DEPLOY_BRANCH:-}"
   git pull --ff-only
   after="$(git rev-parse --short HEAD)"
   if [ "$before" = "$after" ]; then
@@ -46,6 +48,19 @@ main() {
   docker image prune -f >/dev/null || true
 
   step "Deployed $after"
+}
+
+# Live follows the branch the dashboard deploys. Only main (now) or prod (the old flow) can be live.
+follow_branch() {
+  local want="$1" have
+  [ -n "$want" ] || return 0
+  case "$want" in main|prod) ;; *) die "Live can't follow the branch '$want' (only main)." ;; esac
+  have="$(git rev-parse --abbrev-ref HEAD)"
+  [ "$have" = "$want" ] && return 0
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || die "This folder has changed files; sort them out first (nothing was changed)."
+  echo "This folder was on '$have'; switching it to follow '$want'."
+  git fetch -q origin "+refs/heads/$want:refs/remotes/origin/$want"
+  git checkout -q -B "$want" --track "origin/$want"
 }
 
 step() { printf '\n==> %s\n' "$*"; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The tests a release must pass before it goes live (run by .github/workflows/release.yml on the
-# merged main; run it yourself before saying something is ready). In order:
+# The tests a change must pass before it goes live (the "Tests" check, .github/workflows/tests.yml,
+# runs it on every pull request and on main; run it yourself before saying something is ready). In order:
 #   1. the unit tests (pytest) and the compose file check
 #   2. builds the Docker image and starts it beside anything else (own project, name, tag and
 #      port: scripts/release-test/compose.yml)
