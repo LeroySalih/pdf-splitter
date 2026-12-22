@@ -5,6 +5,7 @@
   "approvers": ["LeroySalih"],
   "prod": {
     "server": "dino",
+    "branch": "main",
     "dir": "/opt/pdf-splitter",
     "command": "bash scripts/deploy.sh",
     "timeoutMinutes": 15,
@@ -24,5 +25,18 @@
     "env": { "SCRATCH_SIZE": "1g" },
     "secrets": ["PDF_SPLITTER_PIN"],
     "withoutSecrets": { "PDF_SPLITTER_PIN": "preview" }
+  },
+  "installations": {
+    "uk": {
+      "server": "prod-uk",
+      "branch": "main",
+      "dir": "/opt/pdf-splitter",
+      "command": "bash scripts/deploy.sh",
+      "timeoutMinutes": 15,
+      "hostname": "pdf-splitter.mr-salih.uk",
+      "service": "http://pdf-splitter:8000",
+      "env": { "PORT": "127.0.0.1:8087", "SCRATCH_SIZE": "1g" },
+      "generate": { "PDF_SPLITTER_PIN": "pin" }
+    }
   }
 }

@@ -67,3 +67,21 @@ def test_deploy_refuses_a_branch_that_is_not_main(tmp_path):
     assert r.returncode != 0
     assert "only main" in r.stderr
     assert _git(live, "rev-parse", "--abbrev-ref", "HEAD") == "prod"
+
+
+import json
+
+
+def test_live_places_follow_main_and_never_publish_a_port_to_the_internet():
+    """Docker's published ports go round the firewall, so PORT must stay on 127.0.0.1. The UK server
+    has 8 GB for everything, and makes its own pin (nobody types it)."""
+    m = json.loads((SCRIPTS.parent / "deploy" / "dino-app.json").read_text())
+    uk = m["installations"]["uk"]
+    for place in (m["prod"], uk):
+        assert place["branch"] == "main"
+        assert place["env"]["PORT"].startswith("127.0.0.1:")
+    assert uk["server"] == "prod-uk"
+    assert uk["hostname"].endswith(".mr-salih.uk")
+    assert uk["env"]["SCRATCH_SIZE"] == "1g"
+    assert uk["generate"] == {"PDF_SPLITTER_PIN": "pin"}
+    assert "PDF_SPLITTER_PIN" not in uk["env"]
